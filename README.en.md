@@ -2,13 +2,13 @@
 
 [Italiano](README.md) · **English**
 
-A model that detects fraudulent credit card transactions, built for a team challenge at Politecnico di Milano.
+A model that detects fraudulent credit card transactions, built for a team challenge at Politecnico di Milano, where our team **placed 2nd out of 10 teams**.
 
 ## Background
 
 The challenge was organized by the **Politecnico di Milano Career Service** together with **Polimi Data Scientists (PMDS)**, the university's student data science association, of which I am a member.
 
-Participants worked in teams: our team of **6 people** developed the solution in this repository and presented it at the end of the challenge.
+Participants worked in teams: our team of **6 people** developed the solution in this repository and presented it at the end of the challenge, **placing second out of 10 teams**.
 
 ## The problem
 
@@ -38,6 +38,13 @@ The baseline is a static rule along the lines of "flag night-time transactions a
 ## Test results
 
 On the test set, never seen by the model: **PR-AUC 0.972** (ROC-AUC 0.998).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/frodi_vs_disturbati_en_dark.png">
+  <img alt="Frauds caught as the share of legitimate customers flagged grows: Random Forest with dynamic features, Random Forest with static features only, and the static rule. Flagging the same number of customers, the model catches 99.0% of frauds and the rule 64.3%." src="docs/img/frodi_vs_disturbati_en_light.png">
+</picture>
+
+The closer the curve is to the top left, the better: more frauds caught while bothering fewer customers. The curve is computed directly on the test set, while the thresholds in the table below are chosen on the validation set, so the values can differ by a few decimals (99.0% vs 98.9%).
 
 | Setting | Frauds caught | Precision | Fraud amount covered | Legitimate flagged | False alarms per fraud |
 |---|---|---|---|---|---|
@@ -90,6 +97,7 @@ src/fraude_detection/
   model.py      time-based split, Random Forest, thresholds and metrics
   train.py      full pipeline: features, training, evaluation
   holdout.py    extended test on fraudTest.csv (Jun-Dec 2020)
+  grafico.py    README chart (saved to docs/img/)
 analisi.ipynb   first look at the dataset
 modello.ipynb   training, static vs dynamic features, timeline of a compromised card
 reports/        results report (PDF, in Italian)
@@ -114,4 +122,4 @@ The first run computes the features and caches them in `data/`; later runs reuse
 
 ## Team
 
-Built by a team of 6 people for the challenge organized by the Politecnico di Milano Career Service and Polimi Data Scientists (PMDS).
+Built by a team of 6 people for the challenge organized by the Politecnico di Milano Career Service and Polimi Data Scientists (PMDS), where it placed second out of 10 teams.

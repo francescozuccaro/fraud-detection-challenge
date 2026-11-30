@@ -2,13 +2,13 @@
 
 **Italiano** · [English](README.en.md)
 
-Un modello che individua le transazioni fraudolente con carta di credito, sviluppato per una challenge a squadre del Politecnico di Milano.
+Un modello che individua le transazioni fraudolente con carta di credito, sviluppato per una challenge a squadre del Politecnico di Milano, dove il nostro team si è classificato **2° su 10 squadre**.
 
 ## Il contesto
 
 La challenge è stata organizzata dal **Career Service del Politecnico di Milano** in collaborazione con **Polimi Data Scientists (PMDS)**, l'associazione studentesca di data science del Politecnico, di cui faccio parte.
 
-Si lavorava a squadre: il nostro team di **6 persone** ha sviluppato la soluzione contenuta in questo repository e poi l'ha presentata alla chiusura della challenge.
+Si lavorava a squadre: il nostro team di **6 persone** ha sviluppato la soluzione contenuta in questo repository e l'ha presentata alla chiusura della challenge, classificandosi **secondo su 10 squadre**.
 
 ## Il problema
 
@@ -38,6 +38,13 @@ Il punto di confronto è una regola statica del tipo "segnala le transazioni not
 ## Risultati sul test
 
 Sul test set, mai visto dal modello: **PR-AUC 0,972** (ROC-AUC 0,998).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/frodi_vs_disturbati_it_dark.png">
+  <img alt="Frodi intercettate al variare dei clienti legittimi segnalati: Random Forest con feature dinamiche, Random Forest con sole feature statiche e regola statica. A parità di clienti segnalati il modello intercetta il 99,0% delle frodi, la regola il 64,3%." src="docs/img/frodi_vs_disturbati_it_light.png">
+</picture>
+
+Più la curva sta in alto a sinistra, meglio è: più frodi intercettate disturbando meno clienti. La curva è calcolata direttamente sul test set, mentre nella tabella qui sotto le soglie sono scelte sulla validazione: per questo i valori possono differire di qualche decimale (99,0% contro 98,9%).
 
 | Configurazione | Frodi intercettate | Precision | Importo frodato coperto | Legittimi segnalati | Falsi allarmi per frode |
 |---|---|---|---|---|---|
@@ -90,6 +97,7 @@ src/fraude_detection/
   model.py      split temporale, Random Forest, soglie e metriche
   train.py      pipeline completa: feature, training, valutazione
   holdout.py    test esteso su fraudTest.csv (giu-dic 2020)
+  grafico.py    grafico del README (in docs/img/)
 analisi.ipynb   prima esplorazione del dataset
 modello.ipynb   training, confronto feature statiche e dinamiche, storia di una carta compromessa
 reports/        report dei risultati (PDF)
@@ -112,4 +120,4 @@ La prima esecuzione calcola le feature e le salva in `data/`; le successive le r
 
 ## Team
 
-Progetto sviluppato da un team di 6 persone per la challenge organizzata dal Career Service del Politecnico di Milano e da Polimi Data Scientists (PMDS).
+Progetto sviluppato da un team di 6 persone per la challenge organizzata dal Career Service del Politecnico di Milano e da Polimi Data Scientists (PMDS), dove si è classificato secondo su 10 squadre.
