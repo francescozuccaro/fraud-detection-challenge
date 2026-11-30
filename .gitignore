@@ -1,0 +1,10 @@
+# dati e modelli (troppo grandi per git: vedi README)
+data/
+models/
+
+# ambiente e file generati
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
