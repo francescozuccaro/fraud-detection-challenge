@@ -48,6 +48,21 @@ Sul test set, mai visto dal modello: **PR-AUC 0,972** (ROC-AUC 0,998).
 
 A parità di clienti disturbati, il modello intercetta il **98,9% delle frodi contro il 64,3%** della regola statica. Con la soglia più severa ne intercetta comunque il 94%, con circa un falso allarme ogni 7 frodi.
 
+## Test esteso: sei mesi dopo
+
+Il dataset Kaggle contiene un secondo file, `fraudTest.csv`, con le transazioni dal 21 giugno al 31 dicembre 2020: 555.719 transazioni, 2.145 frodi (0,39%). Lo abbiamo usato come ulteriore test, **senza riaddestrare il modello né cambiare le soglie**: stesso modello addestrato sul 2019, stesse soglie scelte su gennaio-febbraio 2020.
+
+Risultato: **PR-AUC 0,952** (ROC-AUC 0,996), poco sotto lo 0,972 del test principale.
+
+| Configurazione | Frodi intercettate | Precision | Importo frodato coperto | Legittimi segnalati | Falsi allarmi per frode |
+|---|---|---|---|---|---|
+| Regola statica: notte e importo > 200 $ | 63,5% | 19,4% | 83,6% | 1,02% | 4,16 |
+| **Random Forest, 0,10% legittimi segnalati** | **92,1%** | **84,4%** | **96,7%** | **0,07%** | **0,19** |
+| Random Forest, 0,25% legittimi segnalati | 96,3% | 64,2% | 98,7% | 0,21% | 0,56 |
+| Random Forest, stessi legittimi segnalati della regola | 98,3% | 28,9% | 99,8% | 0,94% | 2,46 |
+
+Il modello regge bene anche a 6 mesi dalla fine dei dati di validazione. Mese per mese, con la soglia più severa, intercetta tra il 91% e il 95% delle frodi, tranne a **dicembre (87,6%)**. È il mese degli acquisti natalizi: le transazioni raddoppiano e i clienti legittimi fanno più acquisti al giorno (7 nelle 24 ore invece di 4-5, come mediana). I singoli importi restano normali, ma la spesa nelle 24 ore cresce (per l'1% delle transazioni più alte supera i 2.300 $, contro circa 1.600 $ negli altri mesi), e proprio su questa spesa recente si basa di più il modello. La quota di clienti legittimi segnalati resta sempre sotto l'obiettivo dello 0,10%, quindi le soglie non vanno fuori controllo. In produzione converrebbe riaddestrare il modello periodicamente e tenere d'occhio i periodi stagionali.
+
 ## Cosa guarda il modello
 
 Le feature più importanti descrivono la **spesa recente della carta**: l'acquisto più grande nelle ultime 24 ore (`max_amt_24h`), la spesa nell'ultima ora (`sum_amt_1h`) e nelle ultime 24 ore (`sum_amt_24h`), poi l'importo della transazione.
@@ -63,6 +78,8 @@ Confrontando i valori mediani se ne capisce il motivo:
 
 Quando una carta viene compromessa seguono pochi acquisti, ma molto più grandi del solito, nel giro di poche ore. Il numero di transazioni cambia appena; la spesa esplode.
 
+Le feature dinamiche fanno la differenza: lo stesso Random Forest addestrato solo sulle feature statiche (importo, ora, categoria, dati del cliente) scende a PR-AUC 0,915 e, allo 0,25% di legittimi segnalati, intercetta l'89,8% delle frodi invece del 97,8% (vedi [`modello.ipynb`](modello.ipynb)).
+
 Il report completo, con la spiegazione delle metriche e dell'importanza delle feature, è in [`reports/random_forest_risultati.pdf`](reports/random_forest_risultati.pdf).
 
 ## Struttura
@@ -72,6 +89,7 @@ src/fraude_detection/
   features.py   costruzione delle feature statiche e dinamiche
   model.py      split temporale, Random Forest, soglie e metriche
   train.py      pipeline completa: feature, training, valutazione
+  holdout.py    test esteso su fraudTest.csv (giu-dic 2020)
 analisi.ipynb   prima esplorazione del dataset
 modello.ipynb   training, confronto feature statiche e dinamiche, storia di una carta compromessa
 reports/        report dei risultati (PDF)
@@ -81,15 +99,16 @@ reports/        report dei risultati (PDF)
 
 Serve [uv](https://docs.astral.sh/uv/) e Python 3.14.
 
-1. Scarica `fraudTrain.csv` dal dataset Kaggle [Credit Card Transactions Fraud Detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection) e mettilo in `data/fraudTrain.csv`. Il dataset è sintetico (transazioni simulate con il generatore Sparkov, non dati di clienti reali) e ha licenza CC0.
-2. Lancia la pipeline:
+1. Scarica il dataset Kaggle [Credit Card Transactions Fraud Detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection) e metti i due file in `data/fraudTrain.csv` e `data/fraudTest.csv`. Il dataset è sintetico (transazioni simulate con il generatore Sparkov, non dati di clienti reali) e ha licenza CC0.
+2. Lancia la pipeline e poi il test esteso:
 
    ```bash
    uv sync
-   uv run python -m fraude_detection.train
+   uv run python -m fraude_detection.train     # training e test principale
+   uv run python -m fraude_detection.holdout   # test esteso su fraudTest.csv
    ```
 
-La prima esecuzione calcola le feature e le salva in `data/features.pkl`; le successive le riusano. Il training dura circa 40 secondi e il modello viene salvato in `models/random_forest.joblib`.
+La prima esecuzione calcola le feature e le salva in `data/`; le successive le riusano. Il training dura circa 40 secondi e il modello viene salvato in `models/random_forest.joblib`, da cui lo legge il test esteso.
 
 ## Team
 
