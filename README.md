@@ -1,5 +1,7 @@
 # Fraud detection challenge
 
+**Italiano** · [English](README.en.md)
+
 Un modello che individua le transazioni fraudolente con carta di credito, sviluppato per una challenge a squadre del Politecnico di Milano.
 
 ## Il contesto
@@ -79,7 +81,7 @@ reports/        report dei risultati (PDF)
 
 Serve [uv](https://docs.astral.sh/uv/) e Python 3.14.
 
-1. Scarica `fraudTrain.csv` dal dataset Kaggle [Credit Card Transactions Fraud Detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection) e mettilo in `data/fraudTrain.csv`. Il dataset è sintetico: transazioni simulate, non dati di clienti reali.
+1. Scarica `fraudTrain.csv` dal dataset Kaggle [Credit Card Transactions Fraud Detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection) e mettilo in `data/fraudTrain.csv`. Il dataset è sintetico (transazioni simulate con il generatore Sparkov, non dati di clienti reali) e ha licenza CC0.
 2. Lancia la pipeline:
 
    ```bash
